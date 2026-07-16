@@ -141,6 +141,20 @@ object Avd {
     private fun configFile(name: String): File =
         File(avdDir(name) ?: error("AVD のデータディレクトリが見つからない: $name"), "config.ini")
 
+    fun openConfigInEditor(name: String) {
+        val file = configFile(name)
+        try {
+            java.awt.Desktop.getDesktop().open(file)
+        } catch (e: Exception) {
+            // .ini の関連付けが無い環境向けフォールバック
+            ProcessBuilder("notepad.exe", file.absolutePath).start()
+        }
+    }
+
+    fun revealConfigInExplorer(name: String) {
+        ProcessBuilder("explorer.exe", "/select,${configFile(name).absolutePath}").start()
+    }
+
     private fun avdDir(name: String): File? =
         File(avdHome, "$name.ini").takeIf { it.isFile }
             ?.readLines()
@@ -259,6 +273,24 @@ object Avd {
         )
         if (!File(avdHome, "$name.ini").isFile) {
             error("AVD の作成に失敗:\n" + out.takeLast(5).joinToString("\n"))
+        }
+        enableHardwareKeyboard(name)
+    }
+
+    /**
+     * avdmanager のデフォルトは hw.keyboard=no でホストのキーボードが効かない。
+     * Android Studio が作る AVD に合わせて yes にする。
+     */
+    private fun enableHardwareKeyboard(name: String) {
+        runCatching {
+            val config = readConfig(name)
+            val updated =
+                if (config.any { it.first == "hw.keyboard" }) {
+                    config.map { if (it.first == "hw.keyboard") "hw.keyboard" to "yes" else it }
+                } else {
+                    config + ("hw.keyboard" to "yes")
+                }
+            writeConfig(name, updated)
         }
     }
 
