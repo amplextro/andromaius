@@ -1,5 +1,7 @@
 # Andromaius
 
+[![build](https://github.com/amplextro/andromaius/actions/workflows/build.yml/badge.svg)](https://github.com/amplextro/andromaius/actions/workflows/build.yml)
+
 Android Studio を起動せずに Android エミュレータ（AVD）を管理する軽量デスクトップ GUI。
 
 > **名前の由来**: エミューの学名 *Dromaius novaehollandiae* × **Andro**id。
