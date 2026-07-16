@@ -20,6 +20,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,6 +37,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -129,9 +138,18 @@ fun AvdListScreen(
             TopAppBar(
                 title = { Text("AVD Manager") },
                 actions = {
-                    IconButton(onClick = onToggleDark) { Text(if (dark) "☀" else "🌙") }
-                    IconButton(onClick = onCreate) { Text("＋") }
-                    IconButton(onClick = { scope.launch { refresh() } }) { Text("⟳") }
+                    IconButton(onClick = onToggleDark) {
+                        Icon(
+                            if (dark) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                            contentDescription = if (dark) "ライトモードに切替" else "ダークモードに切替",
+                        )
+                    }
+                    IconButton(onClick = onCreate) {
+                        Icon(Icons.Filled.Add, contentDescription = "AVD を作成")
+                    }
+                    IconButton(onClick = { scope.launch { refresh() } }) {
+                        Icon(Icons.Filled.Refresh, contentDescription = "更新")
+                    }
                 },
             )
         },
@@ -219,7 +237,9 @@ private fun AvdRow(avd: AvdStatus, onChanged: () -> Unit, onEditConfig: () -> Un
                 }
             }
             Box {
-                IconButton(onClick = { menuOpen = true }, enabled = !busy) { Text("⋮") }
+                IconButton(onClick = { menuOpen = true }, enabled = !busy) {
+                    Icon(Icons.Filled.MoreVert, contentDescription = "メニュー")
+                }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
                         text = { Text("コールドブート起動") },
@@ -476,9 +496,13 @@ fun ConfigScreen(avdName: String, onBack: () -> Unit) {
     var query by remember { mutableStateOf("") }
     var newKey by remember { mutableStateOf("") }
     var newValue by remember { mutableStateOf("") }
+    var menuOpen by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(Unit) {
+    suspend fun reload() {
+        entries = null
+        loadError = null
+        message = null
         try {
             val loaded = withContext(Dispatchers.IO) { Avd.readConfig(avdName) }
             entries = loaded
@@ -488,6 +512,8 @@ fun ConfigScreen(avdName: String, onBack: () -> Unit) {
         }
     }
 
+    LaunchedEffect(Unit) { reload() }
+
     val dirty = entries != null && entries != original
 
     Scaffold(
@@ -495,7 +521,9 @@ fun ConfigScreen(avdName: String, onBack: () -> Unit) {
             TopAppBar(
                 title = { Text(avdName, maxLines = 1) },
                 navigationIcon = {
-                    IconButton(onClick = onBack, enabled = !saving) { Text("←") }
+                    IconButton(onClick = onBack, enabled = !saving) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                    }
                 },
                 actions = {
                     TextButton(
@@ -516,6 +544,41 @@ fun ConfigScreen(avdName: String, onBack: () -> Unit) {
                             }
                         },
                     ) { Text(if (saving) "保存中…" else "保存") }
+                    Box {
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = "メニュー")
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text("エディタで開く") },
+                                onClick = {
+                                    menuOpen = false
+                                    scope.launch(Dispatchers.IO) {
+                                        runCatching { Avd.openConfigInEditor(avdName) }
+                                            .onFailure { message = "開けなかった: ${it.message}" }
+                                    }
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Explorer で表示") },
+                                onClick = {
+                                    menuOpen = false
+                                    scope.launch(Dispatchers.IO) {
+                                        runCatching { Avd.revealConfigInExplorer(avdName) }
+                                            .onFailure { message = "開けなかった: ${it.message}" }
+                                    }
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("再読み込み（未保存の変更は破棄）") },
+                                enabled = !saving,
+                                onClick = {
+                                    menuOpen = false
+                                    scope.launch { reload() }
+                                },
+                            )
+                        }
+                    }
                 },
             )
         },
@@ -580,7 +643,7 @@ fun ConfigScreen(avdName: String, onBack: () -> Unit) {
                                 IconButton(
                                     enabled = !saving,
                                     onClick = { entries = list.toMutableList().also { it.removeAt(idx) } },
-                                ) { Text("✕") }
+                                ) { Icon(Icons.Filled.Close, contentDescription = "このキーを削除") }
                             }
                         }
                         item {
@@ -698,7 +761,9 @@ private fun SimpleTopBarScreen(
             TopAppBar(
                 title = { Text(title) },
                 navigationIcon = {
-                    IconButton(onClick = onBack, enabled = backEnabled) { Text("←") }
+                    IconButton(onClick = onBack, enabled = backEnabled) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                    }
                 },
             )
         },
