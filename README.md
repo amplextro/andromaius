@@ -38,6 +38,10 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 
 uber jar は `javaw -jar andromaius-windows-x64-<version>.jar` で起動できる（ショートカット推奨）。
 
+## ライセンス
+
+[MIT](LICENSE)
+
 ## 技術スタック
 
 Kotlin / Compose Multiplatform (Desktop) / Material 3
