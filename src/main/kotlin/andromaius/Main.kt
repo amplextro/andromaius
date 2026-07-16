@@ -1,4 +1,4 @@
-package avdmng
+package andromaius
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -72,7 +72,7 @@ import kotlinx.coroutines.withContext
 fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
-        title = "AVD Manager",
+        title = "Andromaius",
         state = rememberWindowState(width = 520.dp, height = 700.dp),
     ) {
         var darkOverride by remember { mutableStateOf<Boolean?>(null) }
@@ -136,7 +136,7 @@ fun AvdListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("AVD Manager") },
+                title = { Text("Andromaius") },
                 actions = {
                     IconButton(onClick = onToggleDark) {
                         Icon(

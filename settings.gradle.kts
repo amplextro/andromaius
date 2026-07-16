@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "avd-mng"
+rootProject.name = "andromaius"

@@ -1,4 +1,4 @@
-package avdmng
+package andromaius
 
 import java.io.File
 import java.util.concurrent.TimeUnit

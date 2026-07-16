@@ -14,11 +14,11 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "avdmng.MainKt"
+        mainClass = "andromaius.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
-            packageName = "avd-mng"
+            packageName = "andromaius"
             packageVersion = "1.0.0"
         }
     }
