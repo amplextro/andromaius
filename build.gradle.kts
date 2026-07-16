@@ -14,12 +14,12 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "andromaius.MainKt"
+        mainClass = "net.amplextro.andromaius.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
             packageName = "andromaius"
-            packageVersion = "1.0.0"
+            packageVersion = "0.9.0"
         }
     }
 }

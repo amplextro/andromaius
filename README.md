@@ -36,7 +36,7 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat packageUberJarForCurrentOS
 ```
 
-uber jar は `javaw -jar andromaius-windows-x64-1.0.0.jar` で起動できる（ショートカット推奨）。
+uber jar は `javaw -jar andromaius-windows-x64-<version>.jar` で起動できる（ショートカット推奨）。
 
 ## 技術スタック
 
