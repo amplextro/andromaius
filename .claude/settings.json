@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "& (Join-Path ($env:CLAUDE_PROJECT_DIR ?? (Get-Location)) '.claude/hooks/deny-bulk-add.ps1')",
+            "timeout": 15,
+            "statusMessage": "git add ルールをチェック中"
+          }
+        ]
+      }
+    ]
+  }
+}
